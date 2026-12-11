@@ -49,27 +49,12 @@ public class VillagerInventoryScreenHandler extends AbstractContainerMenu {
 			int slotX = startX + (slot / columns) * slotSpacing;
 			int slotY = startY + (slot % columns) * slotSpacing;
 
-			this.addSlot(new Slot(this.villagerInventory, slot, slotX, slotY));
+			this.addSlot(new Slot(this.villagerInventory, slot, slotX, slotY, Slot.Section.CONTAINER));
 		}
 	}
 
 	private void setupPlayerInventory(Inventory playerInventory) {
-		// Player main inventory (3 rows)
-		for (int row = 0; row < 3; row++) {
-			for (int col = 0; col < 9; col++) {
-				int slotIndex = col + row * 9 + 9;
-				int x = 8 + col * 18;
-				int y = 84 + row * 18;
-				this.addSlot(new Slot(playerInventory, slotIndex, x, y));
-			}
-		}
-
-		// Player hotbar
-		for (int hotbarSlot = 0; hotbarSlot < 9; hotbarSlot++) {
-			int x = 8 + hotbarSlot * 18;
-			int y = 142;
-			this.addSlot(new Slot(playerInventory, hotbarSlot, x, y));
-		}
+		this.addStandardInventorySlots(playerInventory, 8, 84);
 	}
 
 	@Override

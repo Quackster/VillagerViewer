@@ -1,9 +1,9 @@
 package org.oldskooler.villagerviewer.gui;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.screens.social.EntityPortraitWidget;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
@@ -14,8 +14,6 @@ public class VillagerInventoryScreen extends AbstractContainerScreen<VillagerInv
 	private static final Identifier SLOT_TEXTURE = Identifier.tryParse("minecraft:textures/gui/sprites/recipe_book/slot_craftable.png");
 
 	private final AbstractVillager villager;
-	private float mouseX;
-	private float mouseY;
 
 	public VillagerInventoryScreen(VillagerInventoryScreenHandler handler, Inventory inventory, Component title) {
 		super(handler, inventory, title);
@@ -23,21 +21,12 @@ public class VillagerInventoryScreen extends AbstractContainerScreen<VillagerInv
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
-		this.mouseX = mouseX;
-		this.mouseY = mouseY;
-		extractBackground(guiGraphics, mouseX, mouseY, delta);
-		super.extractRenderState(guiGraphics, mouseX, mouseY, delta);
-		extractTooltip(guiGraphics, mouseX, mouseY);
-	}
-
-	@Override
-	public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
+	public void extractBackground(GuiGraphicsExtractor guiGraphics) {
 		int screenX = (this.width - this.imageWidth) / 2;
 		int screenY = (this.height - this.imageHeight) / 2;
 
 		guiGraphics.blit(
-				RenderPipelines.GUI_TEXTURED,
+				GuiPipeline.TEXTURED,
 				CONTAINER_TEXTURE,
 				screenX, screenY,
 				0, 0,
@@ -62,7 +51,7 @@ public class VillagerInventoryScreen extends AbstractContainerScreen<VillagerInv
 			int slotY = screenY + startY + (slot % columns) * slotSpacing;
 
 			guiGraphics.blit(
-					RenderPipelines.GUI_TEXTURED,
+					GuiPipeline.TEXTURED,
 					SLOT_TEXTURE,
 					slotX, slotY,
 					0, 0,
@@ -71,12 +60,11 @@ public class VillagerInventoryScreen extends AbstractContainerScreen<VillagerInv
 			);
 		}
 
-		InventoryScreen.extractEntityInInventoryFollowsMouse(
+		EntityPortraitWidget.extractEntityInInventoryFollowsMouse(
 				guiGraphics,
 				screenX + 26, screenY + 18,
 				screenX + 78, screenY + 70,
-				17, 0.25F,
-				this.mouseX, this.mouseY,
+				17.0F, 0.25F,
 				this.villager
 		);
 	}
