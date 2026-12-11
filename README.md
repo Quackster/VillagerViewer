@@ -37,7 +37,7 @@ config/villagerviewer.properties
 
 * Minecraft version compatible with the APIs used
 * Fabric API
-* Java 25+
+* Java 21+
 
 ## License
 

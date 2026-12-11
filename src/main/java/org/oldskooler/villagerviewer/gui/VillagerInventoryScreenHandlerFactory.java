@@ -1,32 +1,32 @@
 package org.oldskooler.villagerviewer.gui;
 
-import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
-import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.npc.villager.AbstractVillager;
-import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
+import net.minecraft.entity.passive.MerchantEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.screen.ScreenHandler;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.text.Text;
 
-public class VillagerInventoryScreenHandlerFactory implements ExtendedMenuProvider<Integer> {
-	private final AbstractVillager villager;
+public class VillagerInventoryScreenHandlerFactory implements ExtendedScreenHandlerFactory<Integer> {
+	private final MerchantEntity villager;
 
-	public VillagerInventoryScreenHandlerFactory(AbstractVillager villager) {
+	public VillagerInventoryScreenHandlerFactory(MerchantEntity villager) {
 		this.villager = villager;
 	}
 
 	@Override
-	public Component getDisplayName() {
+	public Text getDisplayName() {
 		return this.villager.getDisplayName();
 	}
 
 	@Override
-	public AbstractContainerMenu createMenu(int syncId, Inventory playerInventory, Player player) {
+	public ScreenHandler createMenu(int syncId, PlayerInventory playerInventory, PlayerEntity player) {
 		return new VillagerInventoryScreenHandler(syncId, playerInventory, this.villager.getId());
 	}
 
 	@Override
-	public Integer getScreenOpeningData(ServerPlayer serverPlayer) {
+	public Integer getScreenOpeningData(ServerPlayerEntity serverPlayerEntity) {
 		return this.villager.getId();
 	}
 }

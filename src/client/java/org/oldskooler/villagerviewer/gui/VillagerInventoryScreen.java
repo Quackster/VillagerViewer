@@ -1,40 +1,42 @@
 package org.oldskooler.villagerviewer.gui;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.GuiPipeline;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.gui.screens.social.EntityPortraitWidget;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.npc.villager.AbstractVillager;
-import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.client.gl.RenderPipelines;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.ingame.HandledScreen;
+import net.minecraft.client.gui.screen.ingame.InventoryScreen;
+import net.minecraft.entity.passive.MerchantEntity;
+import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 
-public class VillagerInventoryScreen extends AbstractContainerScreen<VillagerInventoryScreenHandler> {
-	private static final Identifier CONTAINER_TEXTURE = Identifier.tryParse("minecraft:textures/gui/container/horse.png");
-	private static final Identifier SLOT_TEXTURE = Identifier.tryParse("minecraft:textures/gui/sprites/recipe_book/slot_craftable.png");
+public class VillagerInventoryScreen extends HandledScreen<VillagerInventoryScreenHandler> {
+	private static final Identifier CONTAINER_TEXTURE = Identifier.of("textures/gui/container/horse.png");
+	private static final Identifier SLOT_TEXTURE = Identifier.of("textures/gui/sprites/recipe_book/slot_craftable.png");
 
-	private final AbstractVillager villager;
+	private final MerchantEntity villager;
+	private float mouseX;
+	private float mouseY;
 
-	public VillagerInventoryScreen(VillagerInventoryScreenHandler handler, Inventory inventory, Component title) {
+	public VillagerInventoryScreen(VillagerInventoryScreenHandler handler, PlayerInventory inventory, Text title) {
 		super(handler, inventory, title);
 		this.villager = handler.villager;
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor guiGraphics) {
-		int screenX = (this.width - this.imageWidth) / 2;
-		int screenY = (this.height - this.imageHeight) / 2;
+	protected void drawBackground(DrawContext context, float delta, int mouseX, int mouseY) {
+		int screenX = (this.width - this.backgroundWidth) / 2;
+		int screenY = (this.height - this.backgroundHeight) / 2;
 
-		guiGraphics.blit(
-				GuiPipeline.TEXTURED,
+		context.drawTexture(
+				RenderPipelines.GUI_TEXTURED,
 				CONTAINER_TEXTURE,
 				screenX, screenY,
 				0, 0,
-				this.imageWidth, this.imageHeight,
+				this.backgroundWidth, this.backgroundHeight,
 				256, 256
 		);
 
-		int inventorySize = this.menu.villagerInventory.getContainerSize();
+		int inventorySize = this.handler.villagerInventory.size();
 		int rows = inventorySize / 2;
 		int columns = inventorySize / rows;
 
@@ -50,8 +52,8 @@ public class VillagerInventoryScreen extends AbstractContainerScreen<VillagerInv
 			int slotX = screenX + startX + (slot / columns) * slotSpacing;
 			int slotY = screenY + startY + (slot % columns) * slotSpacing;
 
-			guiGraphics.blit(
-					GuiPipeline.TEXTURED,
+			context.drawTexture(
+					RenderPipelines.GUI_TEXTURED,
 					SLOT_TEXTURE,
 					slotX, slotY,
 					0, 0,
@@ -60,12 +62,21 @@ public class VillagerInventoryScreen extends AbstractContainerScreen<VillagerInv
 			);
 		}
 
-		EntityPortraitWidget.extractEntityInInventoryFollowsMouse(
-				guiGraphics,
+		InventoryScreen.drawEntity(
+				context,
 				screenX + 26, screenY + 18,
 				screenX + 78, screenY + 70,
-				17.0F, 0.25F,
+				17, 0.25F,
+				this.mouseX, this.mouseY,
 				this.villager
 		);
+	}
+
+	@Override
+	public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+		this.mouseX = mouseX;
+		this.mouseY = mouseY;
+		super.render(context, mouseX, mouseY, delta);
+		this.drawMouseoverTooltip(context, mouseX, mouseY);
 	}
 }
