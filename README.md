@@ -33,6 +33,8 @@ config/villagerviewer.properties
 2. Build with a compatible modding toolchain (e.g. Fabric Loom).
 3. Place the compiled `.jar` file in your Minecraft `mods` folder.
 
+The mod can be installed on the server only. Clients without the mod can join normally and see a chest-style villager inventory; installing the mod client-side additionally shows the villager portrait screen.
+
 ## Requirements
 
 * Minecraft version compatible with the APIs used
